@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive analysis of hourly Capital Bikeshare demand in Washington, DC, 2011–2012.">
+  <meta name="theme-color" content="#101b2d">
+  <title>CycleScope | Bike Share Analytics</title>
+  <link rel="preconnect" href="https://cdn.plot.ly"><link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script defer src="assets/js/filters.js"></script>
+  <script defer src="assets/js/charts.js"></script>
+  <script defer src="assets/js/dashboard.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#top"><span class="brand-mark">C</span><span>CycleScope<small>DATA INTELLIGENCE</small></span></a><div class="top-meta"><span class="live-dot"></span> EXPLORATORY DATA ANALYSIS <span class="year-tag">2011—2012</span></div></header>
+  <main id="top" class="container">
+    <section class="hero"><div><p class="eyebrow">CAPITAL BIKESHARE · WASHINGTON, D.C.</p><h1>Understand the rhythm<br><em>of urban mobility.</em></h1><p class="hero-copy">Explore how time, seasons and weather shape hourly bicycle rental demand. Every filter updates the entire dashboard.</p></div><div class="hero-stamp"><strong>17K+</strong><span>HOURLY RECORDS<br>IN THE SOURCE DATASET</span></div></section>
+    <section class="toolbar panel" aria-label="Dashboard filters">
+      <div class="toolbar-head"><div><p class="eyebrow">INTERACTIVE EXPLORER</p><h2>Refine the data</h2></div><button id="resetFilters" class="button button-quiet" type="button">↺ Reset all</button></div>
+      <div class="filters-grid">
+        <label class="field field-wide"><span>Search records</span><input id="searchInput" type="search" placeholder="Search date, weather, category…"></label>
+        <label class="field"><span>Season</span><select id="seasonFilter"><option value="">All seasons</option></select></label>
+        <label class="field"><span>Weather (multi-select)</span><select id="weatherFilter" multiple size="3" aria-label="Select one or more weather categories"></select></label>
+        <label class="field"><span>Rental count range</span><div class="range-pair"><input id="rentalMin" type="number" min="0" value="0" aria-label="Minimum rentals"><input id="rentalMax" type="number" min="0" placeholder="Max" aria-label="Maximum rentals"></div></label>
+        <label class="field"><span>Date range</span><div class="range-pair"><input id="dateStart" type="date" aria-label="Start date"><input id="dateEnd" type="date" aria-label="End date"></div></label>
+        <label class="field"><span>Working day</span><select id="workingFilter"><option value="">All days</option><option value="1">Working days</option><option value="0">Non-working days</option></select></label>
+      </div>
+      <div class="filter-foot"><span id="dataStatus" role="status">Loading dataset…</span><label class="upload-label" for="csvUpload">Upload CSV instead <input id="csvUpload" type="file" accept=".csv,text/csv"></label></div>
+    </section>
+    <section class="kpi-grid" aria-label="Key performance indicators">
+      <article class="kpi panel"><span class="kpi-label">FILTERED RECORDS</span><strong id="kpiRecords">—</strong><small>Hourly observations</small></article>
+      <article class="kpi panel"><span class="kpi-label">TOTAL RENTALS</span><strong id="kpiTotal">—</strong><small>Combined casual + registered</small></article>
+      <article class="kpi panel"><span class="kpi-label">AVG. RENTALS / HOUR</span><strong id="kpiAverage">—</strong><small>Mean hourly demand</small></article>
+      <article class="kpi panel"><span class="kpi-label">PEAK HOUR</span><strong id="kpiPeak">—</strong><small id="kpiPeakDate">Highest observed count</small></article>
+    </section>
+    <section class="insight-strip panel"><div><span class="insight-icon">✳</span><div><p class="eyebrow">HOW TO READ THIS DASHBOARD</p><p>Use the filters above to explore demand patterns. The Python EDA notebook documents data quality, preprocessing and statistical findings separately.</p></div></div><span class="source-chip">SOURCE · UCI ML REPOSITORY</span></section>
+    <section class="section-heading"><div><p class="eyebrow">DEMAND OVERVIEW</p><h2>Distribution &amp; trends</h2></div><span>01 / 02</span></section>
+    <section class="chart-grid">
+      <article class="chart-card panel"><div class="chart-title"><div><span class="chart-number">01</span><h3>Rental share by season</h3></div><span class="chart-type">PIE</span></div><div id="chartPie" class="plot" role="img" aria-label="Pie chart of rental share by season"></div></article>
+      <article class="chart-card panel"><div class="chart-title"><div><span class="chart-number">02</span><h3>Hourly rental distribution</h3></div><span class="chart-type">HISTOGRAM</span></div><div id="chartHistogram" class="plot" role="img" aria-label="Histogram of hourly rental counts"></div></article>
+      <article class="chart-card panel chart-wide"><div class="chart-title"><div><span class="chart-number">03</span><h3>Demand over time</h3></div><span class="chart-type">LINE</span></div><div id="chartLine" class="plot" role="img" aria-label="Line chart of daily rental demand"></div></article>
+      <article class="chart-card panel"><div class="chart-title"><div><span class="chart-number">04</span><h3>Rentals by hour of day</h3></div><span class="chart-type">BAR</span></div><div id="chartBar" class="plot" role="img" aria-label="Bar chart of rentals by hour"></div></article>
+      <article class="chart-card panel"><div class="chart-title"><div><span class="chart-number">05</span><h3>Temperature &amp; demand</h3></div><span class="chart-type">SCATTER</span></div><div id="chartScatter" class="plot" role="img" aria-label="Scatter plot of temperature and rentals"></div></article>
+    </section>
+    <section class="section-heading"><div><p class="eyebrow">STATISTICAL EXPLORATION</p><h2>Patterns beneath the surface</h2></div><span>02 / 02</span></section>
+    <section class="chart-grid">
+      <article class="chart-card panel"><div class="chart-title"><div><span class="chart-number">06</span><h3>Demand spread by season</h3></div><span class="chart-type">BOX</span></div><div id="chartBox" class="plot" role="img" aria-label="Box plot of hourly rentals by season"></div></article>
+      <article class="chart-card panel"><div class="chart-title"><div><span class="chart-number">07</span><h3>Feature correlations</h3></div><span class="chart-type">HEATMAP</span></div><div id="chartHeatmap" class="plot" role="img" aria-label="Correlation heatmap"></div></article>
+      <article class="chart-card panel"><div class="chart-title"><div><span class="chart-number">08</span><h3>Cumulative rental volume</h3></div><span class="chart-type">AREA</span></div><div id="chartArea" class="plot" role="img" aria-label="Area chart of cumulative rentals over time"></div></article>
+      <article class="chart-card panel"><div class="chart-title"><div><span class="chart-number">09</span><h3>Records by weather</h3></div><span class="chart-type">COUNT</span></div><div id="chartCount" class="plot" role="img" aria-label="Count plot of weather categories"></div></article>
+      <article class="chart-card panel chart-wide"><div class="chart-title"><div><span class="chart-number">10</span><h3>Rental density by season</h3></div><span class="chart-type">VIOLIN</span></div><div id="chartViolin" class="plot" role="img" aria-label="Violin plot of hourly rental counts by season"></div></article>
+    </section>
+    <section class="method panel"><div><p class="eyebrow">METHODOLOGY</p><h2>From raw observations to insight.</h2><p>The analysis uses Pandas and NumPy for inspection and preprocessing, and Matplotlib and Seaborn for statistical visualization. The browser dashboard uses the same source observations for interactive exploration.</p></div><div class="method-tags"><span>PYTHON 3</span><span>PANDAS</span><span>NUMPY</span><span>MATPLOTLIB</span><span>SEABORN</span><span>HTML · CSS · JS</span></div></section>
+    <footer><span>CycleScope · Exploratory Data Analysis Project</span><span>Dataset: Fanaee-T (2013), UCI Bike Sharing</span></footer>
+  </main>
+</body></html>
